@@ -28,7 +28,7 @@ PHP 8.2 (berorientasi objek), MariaDB/MySQL (PDO), Bootstrap 5, GSAP, Motion.
 
 ## Akun uji
 - Admin: `adminlab`
-- Peminjam: `peminjam01`, 'budi01'
+- Peminjam: `peminjam01`
 Password:
 - adminlab: adminlab3
 - peminjam01: Peminjam01
