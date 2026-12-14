@@ -37,7 +37,8 @@ Password:
 Laporan lengkap dan diagram UML ada di folder `docs/`.
 
 ## Pembagian Tugas
-Kebutuhan dan alur sistem ditentukan bersama oleh seluruh anggota.
-- **Dafa Prima Nugraha**: Bersama anggota lain menentukan kebutuhan dan alur sistem pada tahap awal, percobaan implementasi tahap awal, membantu diagram UML, dan penyusunan laporan
-- **Jacinda Jihan Rahmadani**: Bersama anggota lain menentukan kebutuhan dan alur sistem pada tahap awal, basis data, implementasi sistem (OOP, logika peminjaman dan pengembalian), perbaikan dan pengujian sistem, serta penyusunan laporan
-- **Muhammad Faiz Fadhlurrohman**: Bersama anggota lain menentukan kebutuhan dan alur sistem pada tahap awal, antarmuka (CSS, tata letak, animasi JavaScript), membantu diagram UML dan penyusunan laporan
+- **Dafa Prima Nugraha**: Bersama anggota lain menentukan kebutuhan dan alur sistem pada tahap awal, melakukan percobaan dan implementasi awal sistem, berkontribusi dalam pengembangan fitur sistem, membuat diagram UML bersama anggota lain, serta berkontribusi dalam pengujian sistem dan penyusunan laporan.
+- **Jacinda Jihan Rahmadani**: Bersama anggota lain menentukan kebutuhan dan alur sistem pada tahap awal, merancang dan mengelola basis data, mengimplementasikan sistem menggunakan konsep OOP, melakukan perbaikan sistem, membuat diagram UML bersama anggota lain, mendokumentasikan hasil pengujian, serta berkontribusi dalam pengujian sistem dan penyusunan laporan.
+- **Muhammad Faiz Fadhlurrohman**: Bersama anggota lain menentukan kebutuhan dan alur sistem pada tahap awal, mengembangkan dan menyesuaikan antarmuka sistem meliputi CSS, tata letak, dan animasi JavaScript, melakukan integrasi antarmuka dengan sistem, membuat diagram UML bersama anggota lain, serta berkontribusi dalam pengujian sistem dan penyusunan laporan.
+
+
