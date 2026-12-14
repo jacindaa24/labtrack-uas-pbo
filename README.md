@@ -35,3 +35,9 @@ Password:
 
 ## Dokumentasi
 Laporan lengkap dan diagram UML ada di folder `docs/`.
+
+## Pembagian Tugas
+Kebutuhan dan alur sistem ditentukan bersama oleh seluruh anggota.
+- **Dafa Prima Nugraha**: percobaan implementasi tahap awal dan membantu diagram UML
+- **Jacinda Jihan Rahmadani**: basis data, implementasi sistem (OOP, logika peminjaman dan pengembalian), perbaikan dan pengujian sistem, serta penyusunan laporan
+- **Muhammad Faiz Fadhlurrohman**: antarmuka (CSS, tata letak, animasi JavaScript)
