@@ -2,13 +2,20 @@
 
 require_once __DIR__ . '/BaseRepository.php';
 
+/**
+ * AlatRepository: akses data tabel alat (jenis alat, misalnya Komputer Desktop).
+ * Satu alat dapat memiliki banyak unit fisik (lihat UnitRepository).
+ */
 class AlatRepository extends BaseRepository
 {
+    // Override abstract method: nama tabel yang dikelola repository ini.
+    // Dipakai oleh find() dan delete() milik BaseRepository.
     protected function table(): string
     {
         return 'alat';
     }
 
+    // Override abstract method: nama kolom primary key tabel ini.
     protected function primaryKey(): string
     {
         return 'id_alat';
@@ -46,6 +53,7 @@ class AlatRepository extends BaseRepository
         return $stmt->fetchAll();
     }
 
+    // Tambah jenis alat baru. Merek, model, dan deskripsi yang kosong disimpan sebagai NULL
     public function create(array $data): int
     {
         $stmt = $this->db->prepare(
@@ -61,6 +69,7 @@ class AlatRepository extends BaseRepository
         return (int)$this->db->lastInsertId();
     }
 
+    // Ubah data jenis alat berdasarkan ID. Merek, model, dan deskripsi yang kosong disimpan sebagai NULL
     public function update(int $id, array $data): bool
     {
         $stmt = $this->db->prepare(

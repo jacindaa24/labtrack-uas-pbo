@@ -1,9 +1,14 @@
 <?php
 
+/**
+ * PengembalianRepository: pencatatan pengembalian unit beserta kondisinya, riwayat, dan rekap.
+ * Pengembalian boleh dilakukan sebagian: satu peminjaman dapat memiliki beberapa catatan pengembalian.
+ */
 class PengembalianRepository
 {
     private PDO $db;
 
+    // Constructor: ambil koneksi PDO dari Database (Singleton)
     public function __construct()
     {
         $this->db = Database::getInstance()->getConnection();

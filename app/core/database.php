@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * Database: koneksi tunggal (pola Singleton) ke MySQL/MariaDB menggunakan PDO.
+ * Semua repository memperoleh koneksi lewat Database::getInstance()->getConnection(),
+ * sehingga dalam satu permintaan halaman hanya ada satu koneksi.
+ */
 class Database
 {
     // Properti private: tidak bisa diakses/diubah dari luar class (Encapsulation)

@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * Auth: mengurus proses login, pengecekan status login, pengambilan data pengguna aktif, dan logout.
+ * Seluruh method bersifat static karena Auth hanya utilitas dan tidak menyimpan data per objek.
+ * Class ini bekerja sama dengan:
+ * - UserRepository : mencari data pengguna berdasarkan username
+ * - Session        : menyimpan user_id dan role setelah login berhasil
+ * - User::fromRow(): membuat objek Admin atau Peminjam sesuai role
+ */
 class Auth
 {
     // Coba login. Return true kalau berhasil.
@@ -19,6 +27,7 @@ class Auth
         return true;
     }
 
+    // Cek apakah ada pengguna yang sedang login (ada user_id di session)
     public static function check(): bool
     {
         return Session::has('user_id');
@@ -44,6 +53,7 @@ class Auth
         return User::fromRow($row);
     }
 
+    // Logout: hapus seluruh data session dan cookie-nya (lihat Session::destroy())
     public static function logout(): void
     {
         Session::destroy();

@@ -2,16 +2,24 @@
 
 require_once __DIR__ . '/BaseRepository.php';
 
+/**
+ * UnitRepository: akses data tabel unit_alat (barang fisik dengan kode unit dan nomor seri).
+ * Peminjaman dilakukan per unit, sehingga kondisi dan status setiap barang dapat ditelusuri.
+ */
 class UnitRepository extends BaseRepository
 {
+    // Nilai yang diizinkan untuk kolom kondisi dan status_unit (dipakai untuk validasi dan filter)
     public const KONDISI = ['baik', 'rusak', 'perlu_perbaikan'];
     public const STATUS  = ['tersedia', 'dipinjam', 'tidak_tersedia'];
 
+    // Override abstract method: nama tabel yang dikelola repository ini.
+    // Dipakai oleh find() dan delete() milik BaseRepository.
     protected function table(): string
     {
         return 'unit_alat';
     }
 
+    // Override abstract method: nama kolom primary key tabel ini.
     protected function primaryKey(): string
     {
         return 'id_unit';
@@ -70,6 +78,7 @@ class UnitRepository extends BaseRepository
         return (bool)$stmt->fetchColumn();
     }
 
+    // Tambah unit baru. Nomor seri yang kosong disimpan sebagai NULL
     public function create(array $data): int
     {
         $stmt = $this->db->prepare(
@@ -87,6 +96,7 @@ class UnitRepository extends BaseRepository
         return (int)$this->db->lastInsertId();
     }
 
+    // Ubah data unit berdasarkan ID. Nomor seri yang kosong disimpan sebagai NULL
     public function update(int $id, array $data): bool
     {
         $stmt = $this->db->prepare(

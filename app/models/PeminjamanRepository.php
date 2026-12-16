@@ -1,11 +1,19 @@
 <?php
 
+/**
+ * PeminjamanRepository: seluruh operasi transaksi peminjaman.
+ * Alur status: menunggu -> disetujui atau ditolak. Setelah disetujui, status menjadi berlangsung
+ * (sebagian unit sudah kembali) atau selesai (seluruh unit kembali); perubahan dua status terakhir
+ * dilakukan oleh PengembalianRepository. Operasi yang mengubah beberapa tabel dijalankan dalam transaksi.
+ */
 class PeminjamanRepository
 {
+    // Daftar status peminjaman yang valid (dipakai untuk validasi filter)
     public const STATUS = ['menunggu', 'disetujui', 'ditolak', 'berlangsung', 'selesai'];
 
     private PDO $db;
 
+    // Constructor: ambil koneksi PDO dari Database (Singleton)
     public function __construct()
     {
         $this->db = Database::getInstance()->getConnection();

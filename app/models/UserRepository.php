@@ -1,9 +1,14 @@
 <?php
 
+/**
+ * UserRepository: akses data tabel users, dipakai untuk login dan registrasi.
+ * Tidak diturunkan dari BaseRepository karena operasinya khusus (cari berdasarkan username).
+ */
 class UserRepository
 {
     private PDO $db;
 
+    // Constructor: ambil koneksi PDO dari Database (Singleton)
     public function __construct()
     {
         $this->db = Database::getInstance()->getConnection();
@@ -20,6 +25,7 @@ class UserRepository
         return $row ?: null;
     }
 
+    // Cek apakah username sudah dipakai (dipakai untuk validasi saat registrasi)
     public function usernameExists(string $username): bool
     {
         $stmt = $this->db->prepare('SELECT 1 FROM users WHERE username = ? LIMIT 1');

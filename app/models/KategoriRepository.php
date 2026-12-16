@@ -2,13 +2,20 @@
 
 require_once __DIR__ . '/BaseRepository.php';
 
+/**
+ * KategoriRepository: akses data tabel kategori (pengelompokan jenis alat).
+ * Mewarisi BaseRepository (koneksi, find, delete) dan menambah operasi khusus kategori.
+ */
 class KategoriRepository extends BaseRepository
 {
+    // Override abstract method: nama tabel yang dikelola repository ini.
+    // Dipakai oleh find() dan delete() milik BaseRepository.
     protected function table(): string
     {
         return 'kategori';
     }
 
+    // Override abstract method: nama kolom primary key tabel ini.
     protected function primaryKey(): string
     {
         return 'id_kategori';
@@ -42,6 +49,7 @@ class KategoriRepository extends BaseRepository
         return (bool)$stmt->fetchColumn();
     }
 
+    // Tambah kategori baru. Deskripsi yang kosong disimpan sebagai NULL
     public function create(array $data): int
     {
         $stmt = $this->db->prepare('INSERT INTO kategori (nama_kategori, deskripsi) VALUES (?, ?)');
@@ -49,6 +57,7 @@ class KategoriRepository extends BaseRepository
         return (int)$this->db->lastInsertId();
     }
 
+    // Ubah nama dan deskripsi kategori berdasarkan ID. Deskripsi kosong disimpan sebagai NULL
     public function update(int $id, array $data): bool
     {
         $stmt = $this->db->prepare('UPDATE kategori SET nama_kategori = ?, deskripsi = ? WHERE id_kategori = ?');

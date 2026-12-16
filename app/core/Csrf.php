@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * Csrf: perlindungan terhadap serangan Cross-Site Request Forgery pada form POST.
+ * Alur: token() membuat token acak yang disimpan di session -> field() menyisipkannya
+ * sebagai input hidden di form -> verify() membandingkan token yang dikirim form dengan
+ * token di session ketika form disubmit. Jika tidak cocok, permintaan dihentikan.
+ */
 class Csrf
 {
     // Buat token (sekali per session) dan kembalikan

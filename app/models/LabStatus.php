@@ -3,6 +3,7 @@
 // Status buka/tutup lab yang diatur admin. Disimpan di tabel `pengaturan` (dibuat otomatis kalau belum ada).
 class LabStatus
 {
+    // Cache hasil get() selama satu permintaan halaman, supaya tidak query berulang
     private static ?array $cache = null;
 
     // Kembalikan ['buka' => bool, 'teks' => 'Lab buka', 'sejak' => 'sejak 14.32 WIB']
@@ -12,6 +13,7 @@ class LabStatus
             return self::$cache;
         }
 
+        // Semua jadwal dan format jam memakai zona waktu WIB
         date_default_timezone_set('Asia/Jakarta');
         $row = null;
 
@@ -38,6 +40,8 @@ class LabStatus
         return self::$cache = ['buka' => $buka, 'teks' => $buka ? 'Lab buka' : 'Lab tutup', 'sejak' => $sejak];
     }
 
+    // Ubah status lab (true = buka) oleh admin. Alur: simpan ke tabel pengaturan; jika tabel belum ada,
+    // buat dulu lalu simpan ulang; terakhir kosongkan cache agar get() membaca data terbaru.
     public static function set(bool $buka, int $idUser): void
     {
         date_default_timezone_set('Asia/Jakarta');
@@ -53,6 +57,7 @@ class LabStatus
         self::$cache = null;
     }
 
+    // Baca baris 'lab_status' dari tabel pengaturan. Melempar PDOException jika tabelnya belum ada
     private static function baca(PDO $db): ?array
     {
         $stmt = $db->query("SELECT nilai, diubah_pada FROM pengaturan WHERE kunci = 'lab_status' LIMIT 1");
@@ -63,6 +68,7 @@ class LabStatus
         return $row ?: null;
     }
 
+    // Simpan status: jika kunci 'lab_status' sudah ada diperbarui, jika belum ditambahkan (upsert)
     private static function simpan(PDO $db, bool $buka, int $idUser): void
     {
         $sql = "INSERT INTO pengaturan (kunci, nilai, diubah_oleh, diubah_pada) VALUES ('lab_status', ?, ?, ?)
@@ -71,6 +77,7 @@ class LabStatus
         $stmt->execute([$buka ? 'buka' : 'tutup', $idUser, date('Y-m-d H:i:s')]);
     }
 
+    // Membuat tabel pengaturan jika belum ada, agar aplikasi tetap jalan pada database versi lama
     private static function buatTabel(PDO $db): void
     {
         $db->exec("CREATE TABLE IF NOT EXISTS pengaturan (
@@ -81,11 +88,13 @@ class LabStatus
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     }
 
+    // Jadwal bawaan jika admin belum pernah mengatur: buka Senin sampai Jumat pukul 08.00 sampai 15.59
     private static function dariJadwal(): bool
     {
         return (int)date('N') <= 5 && (int)date('H') >= 8 && (int)date('H') < 16;
     }
 
+    // Ubah waktu perubahan menjadi teks 'sejak 14.32 WIB' (hari ini) atau 'sejak <tanggal>, <jam> WIB'
     private static function format(?string $waktu): string
     {
         if (!$waktu) {

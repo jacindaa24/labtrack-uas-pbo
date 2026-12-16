@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * Guard: penjaga halaman (Role-Based Access Control).
+ * requireLogin() memastikan pengguna sudah login, requireRole() menambah pemeriksaan role.
+ * Dipanggil di baris awal setiap halaman admin dan peminjam, sehingga halaman tidak bisa
+ * dibuka oleh pengguna yang belum login atau yang rolenya tidak sesuai.
+ */
 class Guard
 {
     // Wajib login. Kalau belum, lempar ke halaman login.

@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * Session: pembungkus $_SESSION agar halaman tidak mengakses $_SESSION secara langsung.
+ * Data yang disimpan melalui class ini: user_id dan role (login), csrf_token (keamanan form),
+ * serta flash (pesan sekali tampil setelah suatu aksi). Semua method bersifat static.
+ */
 class Session
 {
     // Memulai session dengan pengaturan cookie yang aman
@@ -25,21 +30,25 @@ class Session
         session_start();
     }
 
+    // Simpan sebuah nilai ke session
     public static function set(string $key, $value): void
     {
         $_SESSION[$key] = $value;
     }
 
+    // Ambil nilai dari session; jika kuncinya tidak ada, kembalikan nilai $default
     public static function get(string $key, $default = null)
     {
         return $_SESSION[$key] ?? $default;
     }
 
+    // Cek apakah sebuah kunci ada di session
     public static function has(string $key): bool
     {
         return isset($_SESSION[$key]);
     }
 
+    // Hapus satu kunci dari session
     public static function remove(string $key): void
     {
         unset($_SESSION[$key]);
@@ -70,6 +79,7 @@ class Session
         $_SESSION['flash'] = ['type' => $type, 'message' => $message];
     }
 
+    // Ambil pesan flash lalu langsung hapus, sehingga pesan hanya tampil satu kali
     public static function pullFlash(): ?array
     {
         $flash = $_SESSION['flash'] ?? null;
