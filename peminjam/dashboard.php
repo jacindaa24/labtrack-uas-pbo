@@ -1,27 +1,37 @@
 <?php
+// Halaman: Dashboard Peminjam.
+// Alur: pastikan role peminjam -> hitung unit siap pinjam dan ringkasan transaksi milik user ->
+// siapkan daftar alat yang masih memiliki unit -> tampilkan lewat header.php dan footer.php.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya pengguna dengan role peminjam yang boleh membuka halaman ini (selain itu 403 atau diarahkan ke login)
 $user = Guard::requireRole('peminjam');
 $idUser = $user->getId();
 
+// Objek repository yang dipakai: peminjaman, alat, dan unit
 $peminjamanRepo = new PeminjamanRepository();
 $alatRepo       = new AlatRepository();
 $unitRepo       = new UnitRepository();
 
 // Unit yang siap dipinjam, dikelompokkan per alat
+// Kelompokkan kode unit per id_alat (array asosiatif: id_alat => daftar kode unit)
 $unitSiap = [];
 foreach ($unitRepo->all('', 0, '', 'tersedia') as $u) {
     if ($u['kondisi'] !== 'baik') { continue; }
     $unitSiap[(int)$u['id_alat']][] = $u['kode_unit'];
 }
+// Total unit siap pinjam = jumlah seluruh isi kelompok di atas
 $unitTersedia = array_sum(array_map('count', $unitSiap));
 
+// Ringkasan transaksi milik user: sedang dipinjam (disetujui + berlangsung), menunggu validasi, dan selesai
 $pinjamanAktif = count($peminjamanRepo->byUser($idUser, 'disetujui')) + count($peminjamanRepo->byUser($idUser, 'berlangsung'));
 $menunggu      = count($peminjamanRepo->byUser($idUser, 'menunggu'));
 $totalRiwayat  = count($peminjamanRepo->byUser($idUser, 'selesai'));
 
+// Tampilkan hanya alat yang memiliki setidaknya satu unit
 $daftarAlat = array_filter($alatRepo->all(), fn($a) => (int)$a['jumlah_unit'] > 0);
 
+// Pengaturan untuk header.php: judul halaman dan tombol aksi di bar atas
 $pageTitle = 'Dashboard Peminjam';
 $topAction = ['label' => 'Ajukan peminjaman', 'href' => url('peminjam/ajukan.php'), 'class' => 'btn-teal'];
 require __DIR__ . '/../includes/header.php';

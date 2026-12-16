@@ -1,12 +1,18 @@
 <?php
+// Halaman: Ajukan Peminjaman.
+// Alur: tampilkan unit yang boleh dipinjam -> saat form dikirim (POST) verifikasi token CSRF ->
+// validasi jumlah unit (1-10), tanggal, dan catatan -> PeminjamanRepository::createPengajuan()
+// (transaksi database) -> berhasil: redirect ke dashboard dengan pesan, gagal: tampilkan pesan kesalahan.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya peminjam yang boleh mengajukan peminjaman
 $user = Guard::requireRole('peminjam');
 $pageTitle = 'Ajukan Peminjaman';
 
 $unitRepo = new UnitRepository();
 $pinjamRepo = new PeminjamanRepository();
 
+// Penampung pesan kesalahan dan nilai form (diisi ulang jika ada kesalahan)
 $errors = [];
 $hariIni = date('Y-m-d');
 $form = [
@@ -23,6 +29,7 @@ function tanggalValid(string $t): bool
     return $d && $d->format('Y-m-d') === $t;
 }
 
+// Form dikirim: verifikasi token CSRF dulu, lalu ambil dan validasi seluruh isian
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::verify();
 
@@ -58,6 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Catatan maksimal 500 karakter.';
     }
 
+    // Semua validasi lolos: simpan pengajuan. RuntimeException = aturan bisnis (misalnya unit sudah tidak tersedia), PDOException = kesalahan database
     if (!$errors) {
         try {
             $pinjamRepo->createPengajuan(
@@ -79,6 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Hanya unit yang boleh dipinjam: kondisi baik dan status tersedia
+// Daftar unit yang ditampilkan di tabel (dapat dicari dengan kata kunci)
 $q = trim($_GET['q'] ?? '');
 $daftar = $unitRepo->all($q, 0, 'baik', 'tersedia');
 

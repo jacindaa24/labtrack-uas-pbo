@@ -2,14 +2,17 @@
 // Nota satu peminjaman. Peminjam hanya bisa melihat nota miliknya sendiri, admin bisa melihat semuanya.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Boleh dibuka peminjam maupun admin (role diperiksa di bawah), tetapi harus sudah login
 $user = Guard::requireLogin();
 $repo = new PeminjamanRepository();
 $kembaliRepo = new PengembalianRepository();
 date_default_timezone_set('Asia/Jakarta');
 
+// ID transaksi dari URL, dipaksa menjadi angka
 $id = (int)($_GET['id'] ?? 0);
 $admin = $user->getRole() === 'admin';
 
+// Admin boleh melihat semua nota. Peminjam hanya boleh melihat nota miliknya (findForUser mengembalikan null jika bukan miliknya)
 if ($admin) {
     $pinjam = $repo->find($id);
 } else {
@@ -20,11 +23,13 @@ if ($admin) {
     }
 }
 
+// Data tidak ditemukan atau bukan milik user: tampilkan 404
 if (!$pinjam) {
     http_response_code(404);
     exit('<h1>404</h1><p>Nota tidak ditemukan.</p><p><a href="' . e(url('peminjam/riwayat.php')) . '">Kembali</a></p>');
 }
 
+// Data yang dipakai untuk tampilan nota: unit, status, kelas warna, nomor nota, tautan kembali, dan format jam
 $units  = $kembaliRepo->unitStatus($id);
 $status = $pinjam['status'];
 $kelas  = ['menunggu' => 'warn', 'disetujui' => 'ink', 'berlangsung' => 'teal', 'selesai' => 'ok', 'ditolak' => 'bad'][$status] ?? 'ink';

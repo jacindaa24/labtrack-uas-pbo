@@ -1,13 +1,19 @@
 <?php
+// Halaman: Riwayat Peminjaman milik peminjam yang login.
+// Alur: ambil filter status dari URL -> PeminjamanRepository::byUser() (hanya data milik user ini) -> tampilkan tabel.
+// Filter 'aktif' berarti transaksi yang sedang dipinjam (disetujui atau berlangsung).
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya peminjam yang boleh membuka halaman ini
 $user = Guard::requireRole('peminjam');
 $pageTitle = 'Riwayat Peminjaman';
 $repo = new PeminjamanRepository();
 
+// Nilai filter status dari URL; nilai yang tidak dikenal akan diabaikan oleh byUser()
 $fStatus = $_GET['status'] ?? '';
 $daftar = $repo->byUser($user->getId(), $fStatus);
 
+// Menentukan warna badge status memakai ekspresi match
 function badgeRiwayat(string $s): string
 {
     return match ($s) {

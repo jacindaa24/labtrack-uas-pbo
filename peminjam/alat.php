@@ -1,6 +1,10 @@
 <?php
+// Halaman: Daftar Alat (katalog untuk peminjam).
+// Alur: ambil kata kunci dan kategori dari URL (GET) -> susun query dinamis -> tampilkan alat beserta
+// jumlah unit yang tersedia dibanding total unit.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya peminjam yang boleh membuka halaman ini
 $user = Guard::requireRole('peminjam');
 $pageTitle = 'Daftar Alat';
 
@@ -11,6 +15,7 @@ $listKategori = $kategoriRepo->all();
 $q = trim($_GET['q'] ?? '');
 $fKategori = (int)($_GET['kategori'] ?? 0);
 
+// Query katalog: menghitung total unit dan unit yang siap pinjam (tersedia dan kondisi baik) per alat
 $sql = "SELECT a.id_alat, a.nama_alat, a.merek, a.model, a.deskripsi, k.nama_kategori,
                COUNT(u.id_unit) AS total_unit,
                COALESCE(SUM(u.status_unit = 'tersedia' AND u.kondisi = 'baik'), 0) AS unit_tersedia
@@ -20,6 +25,7 @@ $sql = "SELECT a.id_alat, a.nama_alat, a.merek, a.model, a.deskripsi, k.nama_kat
 $where = [];
 $params = [];
 
+// Filter dibangun bertahap; nilai dari pengguna selalu lewat parameter (?) agar aman dari SQL injection
 if ($q !== '') {
     $where[] = '(a.nama_alat LIKE ? OR a.merek LIKE ? OR a.model LIKE ?)';
     $like = '%' . $q . '%';

@@ -1,6 +1,10 @@
 <?php
+// Halaman: Detail Peminjaman (sisi peminjam).
+// Alur: ambil id dari URL -> findForUser() memastikan transaksi milik user ini (jika bukan, 404) ->
+// ambil status pengembalian tiap unit -> tampilkan data transaksi dan daftar unit.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya peminjam yang boleh membuka halaman ini
 $user = Guard::requireRole('peminjam');
 $pageTitle = 'Detail Peminjaman';
 $repo = new PeminjamanRepository();
@@ -15,8 +19,10 @@ if (!$pinjam) {
     exit('<h1>404</h1><p>Data tidak ditemukan.</p><p><a href="' . e(url('peminjam/riwayat.php')) . '">Kembali</a></p>');
 }
 
+// Daftar unit dalam transaksi beserta status pengembaliannya (sudah kembali atau belum, dan kondisinya)
 $units = $kembaliRepo->unitStatus($id);
 
+// Menentukan warna badge status memakai ekspresi match
 function badgeDetail(string $s): string
 {
     return match ($s) {

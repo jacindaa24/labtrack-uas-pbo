@@ -1,5 +1,7 @@
 <?php
 // Rekap riwayat peminjaman milik peminjam yang login, mengikuti filter status di halaman riwayat.
+// Alur: ambil filter status dari URL -> byUser() (hanya data milik user ini) -> hitung ringkasan angka
+// -> tampilkan tabel rekap dengan tata letak cetak (dapat disimpan sebagai PDF lewat dialog cetak peramban).
 require_once __DIR__ . '/../app/bootstrap.php';
 
 $user = Guard::requireRole('peminjam');
@@ -18,6 +20,7 @@ $labelFilter = $fStatus === '' ? 'Semua status' : ($fStatus === 'aktif' ? 'Sedan
 
 $kelas = ['menunggu' => 'warn', 'disetujui' => 'ink', 'berlangsung' => 'teal', 'selesai' => 'ok', 'ditolak' => 'bad'];
 
+// Hitung total unit, jumlah transaksi per status, dan rentang tanggal pinjam untuk kop rekap
 // Ringkasan angka
 $totalUnit = 0;
 $perStatus = [];
