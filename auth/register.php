@@ -1,6 +1,11 @@
 <?php
+// Halaman: Registrasi akun peminjam (dapat dibuka siapa saja).
+// Alur: form dikirim (POST) -> validasi isian di server -> cek username belum dipakai ->
+// password di-hash -> simpan akun dengan role peminjam -> redirect ke login dengan pesan sukses.
+// Akun admin tidak bisa dibuat dari halaman ini.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Daftar pesan kesalahan validasi dan isian yang diisi ulang jika ada yang salah
 $errors = [];
 $nama = '';
 $username = '';
@@ -25,12 +30,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Konfirmasi password tidak sama.';
     }
 
+    // Isian valid: cek ketersediaan username, lalu simpan akun baru
     if (!$errors) {
         $repo = new UserRepository();
 
         if ($repo->usernameExists($username)) {
             $errors[] = 'Username sudah digunakan.';
         } else {
+            // Password tidak pernah disimpan apa adanya, hanya hash-nya
             $hash = password_hash($password, PASSWORD_DEFAULT);
             $repo->createPeminjam($nama, $username, $hash);
             Session::flash('success', 'Registrasi berhasil. Silakan login.');

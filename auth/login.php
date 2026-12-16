@@ -1,4 +1,7 @@
 <?php
+// Halaman: Login (dapat dibuka siapa saja).
+// Alur: jika sudah login langsung diarahkan ke dashboard -> jika form dikirim (POST), validasi isian lalu
+// Auth::attempt() -> berhasil: redirect ke getDashboardUrl() sesuai role, gagal: tampilkan pesan error.
 require_once __DIR__ . '/../app/bootstrap.php';
 
 // Kalau sudah login, langsung ke dashboard sesuai role
@@ -8,9 +11,11 @@ if ($sudahLogin) {
     exit;
 }
 
+// Pesan kesalahan dan username yang diisi ulang agar pengguna tidak mengetik dari awal saat gagal
 $error = '';
 $username = '';
 
+// Form dikirim: ambil isian, pastikan tidak kosong, lalu coba login
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
@@ -25,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Pesan flash dari halaman lain (misalnya 'Registrasi berhasil') ditampilkan pada HTML di bawah
 $flash = Session::pullFlash();
 ?>
 <!DOCTYPE html>

@@ -3,6 +3,7 @@
 // POST : ubah status lab (khusus admin, wajib token CSRF) -> JSON, atau redirect bila tanpa JavaScript
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Mengirim respons JSON dengan kode HTTP tertentu lalu menghentikan skrip. Dipakai oleh semua jalur di bawah
 function lab_json(int $kode, array $data): void
 {
     http_response_code($kode);
@@ -12,12 +13,15 @@ function lab_json(int $kode, array $data): void
     exit;
 }
 
+// API hanya untuk pengguna yang sudah login (kode 401 jika belum)
 $user = Auth::user();
 if (!$user) {
     lab_json(401, ['ok' => false, 'pesan' => 'Silakan login terlebih dahulu.']);
 }
 
+// POST = ubah status lab. Urutan pemeriksaan: role admin (403) -> token CSRF (419) -> simpan status (500 jika gagal)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Penanda permintaan dari JavaScript (fetch). Jika tanpa JavaScript, halaman diarahkan kembali setelah menyimpan
     $lewatJs = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch';
 
     if ($user->getRole() !== 'admin') {
@@ -45,4 +49,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Jalur GET (dan POST lewat JavaScript): kirim status lab terkini sebagai JSON
 lab_json(200, ['ok' => true] + LabStatus::get());

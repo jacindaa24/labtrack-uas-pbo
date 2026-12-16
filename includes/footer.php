@@ -1,3 +1,4 @@
+        <?php /* footer.php: menutup tag yang dibuka header.php, lalu memuat JavaScript (status lab dan animasi) */ ?>
         </main>
     </div>
 </div>

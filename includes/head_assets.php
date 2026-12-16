@@ -1,3 +1,4 @@
+<?php /* head_assets.php: isi bagian head yang dipakai bersama: skrip deteksi reduced-motion, font Google, Bootstrap, dan CSS aplikasi */ ?>
 <script>
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   document.documentElement.classList.add('motion-ok', 'title-ok');

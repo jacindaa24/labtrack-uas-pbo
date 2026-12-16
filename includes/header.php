@@ -1,6 +1,7 @@
 <?php
 // Kerangka halaman setelah login: sidebar, bar atas, lalu pembuka area isi.
 // Halaman cukup mengisi $pageTitle (opsional) dan $topAction = ['label' => '', 'href' => '', 'class' => 'btn-primary'] (opsional).
+// Jika halaman belum memeriksa role sendiri, minimal pastikan pengguna sudah login
 $user = $user ?? Guard::requireLogin();
 
 $pageTitle = $pageTitle ?? '';
@@ -21,12 +22,16 @@ $alias = [
 $file = basename($_SERVER['SCRIPT_NAME']);
 $file = $alias[$file] ?? $file;
 
+// Menu diambil dari objek user (polymorphism): Admin dan Peminjam menghasilkan menu berbeda,
+// sehingga di sini tidak perlu memeriksa role dengan if
 $menu = $user->getMenu();
+// Pengelompokan menu di sidebar: admin memiliki dua grup, peminjam satu grup berisi semua menunya
 $grup = $role === 'admin'
     ? ['Kontrol' => ['Dashboard', 'Pengajuan', 'Pengembalian', 'Riwayat Kembali'],
        'Master inventaris' => ['Kategori', 'Alat', 'Unit Alat']]
     : ['Menu peminjam' => array_keys($menu)];
 
+// Ambil pesan flash (sekali tampil) untuk ditampilkan di atas isi halaman
 $flash = Session::pullFlash();
 ?>
 <!DOCTYPE html>

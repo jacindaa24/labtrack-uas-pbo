@@ -1,4 +1,7 @@
 <?php
+// Halaman uji coba konsep OOP (bukan bagian alur aplikasi).
+// Menampilkan tiap pengguna sebagai objek Admin atau Peminjam hasil User::fromRow(), lalu memanggil
+// method yang di-override (getRole, getDashboardUrl, getMenu) dan memeriksa instanceof.
 require_once __DIR__ . '/app/bootstrap.php';
 
 $pdo = Database::getInstance()->getConnection();

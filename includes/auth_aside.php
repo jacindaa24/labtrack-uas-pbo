@@ -1,3 +1,4 @@
+<?php /* auth_aside.php: panel kiri bersama untuk halaman login dan registrasi (logo, slogan, dan kartu ilustrasi) */ ?>
 <aside class="auth-aside">
     <div class="brand">
         <span class="logo"><?= barcode_svg(APP_NAME) ?></span>
