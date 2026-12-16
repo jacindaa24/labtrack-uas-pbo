@@ -1,16 +1,22 @@
 <?php
+// Halaman: Kelola Alat (jenis alat) oleh admin.
+// Alur: POST 'simpan' (tambah atau ubah) atau 'hapus', diawali verifikasi CSRF -> validasi -> AlatRepository ->
+// pesan flash -> redirect. GET menampilkan daftar dengan pencarian, filter kategori, dan mode edit.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya admin yang boleh membuka halaman ini (selain itu 403 atau diarahkan ke login)
 $user = Guard::requireRole('admin');
 $pageTitle = 'Alat';
 $repo = new AlatRepository();
 $kategoriRepo = new KategoriRepository();
 $listKategori = $kategoriRepo->all();
 
+// Penampung pesan kesalahan, ID alat yang sedang diedit, dan nilai form
 $errors = [];
 $editId = 0;
 $form = ['id_kategori' => 0, 'nama_alat' => '', 'merek' => '', 'model' => '', 'deskripsi' => ''];
 
+// Form dikirim: verifikasi CSRF lalu tentukan aksi. id_alat = 0 berarti data baru
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::verify();
     $aksi = $_POST['aksi'] ?? '';
@@ -53,6 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $editId = $id;
     }
 
+    // Hapus alat: ditolak jika masih memiliki unit atau tidak ditemukan. Jika lolos, hapus (kesalahan foreign key ditangkap)
     if ($aksi === 'hapus') {
         if ($repo->countUnit($id) > 0) {
             Session::flash('danger', 'Alat tidak bisa dihapus karena masih memiliki unit.');
@@ -85,6 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['edit'])) {
     }
 }
 
+// Filter daftar alat: kata kunci dan kategori
 $q = trim($_GET['q'] ?? '');
 $filterKategori = (int)($_GET['kategori'] ?? 0);
 $daftar = $repo->all($q, $filterKategori);

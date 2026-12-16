@@ -1,18 +1,25 @@
 <?php
+// Halaman: Dashboard Admin.
+// Alur: pastikan role admin -> ambil angka ringkasan dan antrean pengajuan yang menunggu dari repository
+// -> tampilkan lewat header.php (termasuk saklar status lab) dan footer.php.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya admin yang boleh membuka halaman ini (selain itu 403 atau diarahkan ke login)
 $user = Guard::requireRole('admin');
 
 $peminjamanRepo = new PeminjamanRepository();
 $unitRepo       = new UnitRepository();
 
 // Data langsung dari database
+// Antrean = peminjaman berstatus menunggu. Angka lain dihitung dari jumlah baris hasil query
 $antrian         = $peminjamanRepo->all('menunggu');
 $perluPersetujuan = count($antrian);
 $sedangDipinjam  = count($unitRepo->all('', 0, '', 'dipinjam'));
 $totalUnit       = count($unitRepo->all());
+// Jumlah peminjaman (transaksi) yang melewati tanggal rencana kembali dan belum selesai
 $terlambat       = count($peminjamanRepo->terlambat());
 
+// Pengaturan untuk header.php: judul halaman dan tombol aksi di bar atas
 $pageTitle = 'Dashboard Admin';
 $topAction = ['label' => 'Tambah alat', 'href' => url('admin/alat.php'), 'class' => 'btn-yellow'];
 require __DIR__ . '/../includes/header.php';

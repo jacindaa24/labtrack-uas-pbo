@@ -1,16 +1,23 @@
 <?php
+// Halaman: Proses Pengembalian (admin).
+// Alur: POST -> verifikasi CSRF -> kumpulkan unit yang dicentang beserta kondisi dan catatannya -> validasi ->
+// PengembalianRepository::proses() (transaksi database) -> pesan flash -> redirect. GET menampilkan unit dan riwayat.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya admin yang boleh membuka halaman ini (selain itu 403 atau diarahkan ke login)
 $user = Guard::requireRole('admin');
 $pageTitle = 'Proses Pengembalian';
 $pinjamRepo = new PeminjamanRepository();
 $kembaliRepo = new PengembalianRepository();
 
+// ID peminjaman dari URL (GET) atau dari form (POST)
 $id = (int)($_GET['id'] ?? $_POST['id_peminjaman'] ?? 0);
 
+// Form dikirim: verifikasi CSRF lalu susun daftar unit yang dikembalikan
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::verify();
 
+    // Kondisi yang diizinkan; nilai lain ditolak
     $kondisiValid = ['baik', 'rusak', 'perlu_perbaikan'];
     $items = [];
 
@@ -41,6 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new RuntimeException('Catatan maksimal 500 karakter.');
         }
 
+        // Simpan pengembalian dalam satu transaksi. Status peminjaman menjadi selesai atau berlangsung ditentukan di repository
         $kembaliRepo->proses($id, $user->getId(), $catatan !== '' ? $catatan : null, $items);
         Session::flash('success', 'Pengembalian berhasil dicatat.');
     } catch (RuntimeException $e) {
@@ -53,6 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('admin/pengembalian_proses.php?id=' . $id);
 }
 
+// Ambil data peminjaman; jika tidak ada tampilkan 404
 $pinjam = $pinjamRepo->find($id);
 if (!$pinjam) {
     http_response_code(404);
@@ -61,6 +70,7 @@ if (!$pinjam) {
 
 $units = $kembaliRepo->unitStatus($id);
 $riwayat = $kembaliRepo->riwayat($id);
+// Form pengembalian hanya aktif untuk peminjaman berstatus disetujui atau berlangsung
 $bisaProses = in_array($pinjam['status'], ['disetujui', 'berlangsung'], true);
 
 require __DIR__ . '/../includes/header.php';

@@ -1,6 +1,11 @@
 <?php
+// Halaman: Riwayat Pengembalian (admin).
+// Alur: baca filter (kata kunci, tanggal mulai, tanggal akhir) -> validasi periode -> PengembalianRepository::semua()
+// dan rekap() -> tampilkan statistik dan tabel. Dengan parameter mode=pdf, halaman yang sama menampilkan rekap
+// bertata letak cetak (tanpa sidebar) yang dapat disimpan sebagai PDF.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya admin yang boleh membuka halaman ini (selain itu 403 atau diarahkan ke login)
 $user = Guard::requireRole('admin');
 $pageTitle = 'Riwayat Pengembalian';
 $repo = new PengembalianRepository();

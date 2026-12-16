@@ -1,14 +1,20 @@
 <?php
+// Halaman: Daftar Pengajuan Peminjaman (admin).
+// Alur: ambil filter status (bawaan 'menunggu') dan kata kunci dari URL -> PeminjamanRepository::all() ->
+// tampilkan tabel. Tombol detail membuka admin/peminjaman_detail.php untuk menyetujui atau menolak.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya admin yang boleh membuka halaman ini (selain itu 403 atau diarahkan ke login)
 $user = Guard::requireRole('admin');
 $pageTitle = 'Pengajuan Peminjaman';
 $repo = new PeminjamanRepository();
 
+// Filter status bawaan 'menunggu' agar antrean pengajuan langsung terlihat
 $fStatus = $_GET['status'] ?? 'menunggu';
 $q = trim($_GET['q'] ?? '');
 $daftar = $repo->all($fStatus, $q);
 
+// Menentukan warna badge status memakai ekspresi match
 function badgePinjam(string $s): string
 {
     return match ($s) {

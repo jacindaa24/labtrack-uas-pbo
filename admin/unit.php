@@ -1,12 +1,17 @@
 <?php
+// Halaman: Kelola Unit Alat (barang fisik) oleh admin.
+// Alur: POST 'simpan' atau 'hapus', diawali verifikasi CSRF -> validasi (kode dan nomor seri harus unik, kondisi dan
+// status harus valid) -> aturan bisnis status 'dipinjam' -> UnitRepository -> pesan flash -> redirect.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya admin yang boleh membuka halaman ini (selain itu 403 atau diarahkan ke login)
 $user = Guard::requireRole('admin');
 $pageTitle = 'Unit Alat';
 $repo = new UnitRepository();
 $alatRepo = new AlatRepository();
 $listAlat = $alatRepo->all();
 
+// Penampung pesan kesalahan, ID unit yang sedang diedit, dan nilai awal form
 $errors = [];
 $editId = 0;
 $form = [
@@ -14,6 +19,7 @@ $form = [
     'lokasi_penyimpanan' => '', 'kondisi' => 'baik', 'status_unit' => 'tersedia',
 ];
 
+// Form dikirim: verifikasi CSRF lalu tentukan aksi. id_unit = 0 berarti data baru
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::verify();
     $aksi = $_POST['aksi'] ?? '';
@@ -27,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $form['kondisi']             = $_POST['kondisi'] ?? '';
         $form['status_unit']         = $_POST['status_unit'] ?? '';
 
+        // Data unit sebelum diubah, dipakai untuk membandingkan status lama dan baru
         $lama = $id > 0 ? $repo->find($id) : null;
 
         if (!$alatRepo->find($form['id_alat'])) {
@@ -80,6 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $editId = $id;
     }
 
+    // Hapus unit: ditolak jika tidak ditemukan, sedang dipinjam, atau sudah punya riwayat peminjaman
     if ($aksi === 'hapus') {
         $row = $repo->find($id);
 
@@ -124,6 +132,7 @@ $fKondisi = $_GET['kondisi'] ?? '';
 $fStatus  = $_GET['status'] ?? '';
 $daftar = $repo->all($q, $fAlat, $fKondisi, $fStatus);
 
+// Menentukan warna badge kondisi unit memakai ekspresi match
 function badgeKondisi(string $k): string
 {
     return match ($k) {

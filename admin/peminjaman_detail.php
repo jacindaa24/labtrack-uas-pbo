@@ -1,12 +1,18 @@
 <?php
+// Halaman: Detail Peminjaman dan proses persetujuan (admin).
+// Alur: POST 'setujui' atau 'tolak' diawali verifikasi CSRF -> PeminjamanRepository::setujui() atau tolak()
+// (transaksi database) -> pesan flash -> redirect kembali ke halaman ini. GET menampilkan detail dan daftar unit.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya admin yang boleh membuka halaman ini (selain itu 403 atau diarahkan ke login)
 $user = Guard::requireRole('admin');
 $pageTitle = 'Detail Peminjaman';
 $repo = new PeminjamanRepository();
 
+// ID peminjaman dari URL (GET) atau dari form (POST)
 $id = (int)($_GET['id'] ?? $_POST['id_peminjaman'] ?? 0);
 
+// Form dikirim: verifikasi CSRF lalu jalankan aksi. RuntimeException = aturan bisnis, PDOException = kesalahan database
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::verify();
     $aksi = $_POST['aksi'] ?? '';
@@ -33,6 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('admin/peminjaman_detail.php?id=' . $id);
 }
 
+// Ambil data peminjaman; jika tidak ada tampilkan 404
 $pinjam = $repo->find($id);
 if (!$pinjam) {
     http_response_code(404);
@@ -40,6 +47,7 @@ if (!$pinjam) {
 }
 $details = $repo->details($id);
 
+// Menentukan warna badge status memakai ekspresi match
 function badgePinjamDetail(string $s): string
 {
     return match ($s) {

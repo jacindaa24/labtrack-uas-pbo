@@ -1,14 +1,20 @@
 <?php
+// Halaman: Daftar Pengembalian (admin).
+// Alur: ambil peminjaman berstatus disetujui dan berlangsung (yang unitnya belum kembali seluruhnya) ->
+// urutkan berdasarkan tanggal rencana kembali -> tampilkan, tombol Proses membuka admin/pengembalian_proses.php.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya admin yang boleh membuka halaman ini (selain itu 403 atau diarahkan ke login)
 $user = Guard::requireRole('admin');
 $pageTitle = 'Pengembalian';
 $repo = new PeminjamanRepository();
 
 $q = trim($_GET['q'] ?? '');
+// Gabungkan dua daftar (disetujui + berlangsung), lalu urutkan dari tanggal rencana kembali paling awal
 $aktif = array_merge($repo->all('disetujui', $q), $repo->all('berlangsung', $q));
 usort($aktif, fn($a, $b) => strcmp($a['tanggal_rencana_kembali'], $b['tanggal_rencana_kembali']));
 
+// Tanggal hari ini, dipakai untuk menandai peminjaman yang sudah melewati tanggal rencana kembali
 $hariIni = date('Y-m-d');
 
 require __DIR__ . '/../includes/header.php';

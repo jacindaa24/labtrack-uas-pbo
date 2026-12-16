@@ -1,14 +1,20 @@
 <?php
+// Halaman: Kelola Kategori (admin).
+// Alur: POST dengan aksi 'simpan' (tambah atau ubah) atau 'hapus', keduanya diawali verifikasi CSRF ->
+// validasi -> panggil KategoriRepository -> pesan flash -> redirect. GET menampilkan daftar, pencarian, dan mode edit.
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Hanya admin yang boleh membuka halaman ini (selain itu 403 atau diarahkan ke login)
 $user = Guard::requireRole('admin');
 $pageTitle = 'Kategori';
 $repo = new KategoriRepository();
 
+// Penampung pesan kesalahan, data yang sedang diedit, dan nilai form
 $errors = [];
 $editData = null;
 $form = ['nama_kategori' => '', 'deskripsi' => ''];
 
+// Form dikirim: verifikasi CSRF lalu tentukan aksi (simpan atau hapus). id_kategori = 0 berarti data baru
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::verify();
     $aksi = $_POST['aksi'] ?? '';
@@ -41,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Hapus kategori: ditolak jika masih dipakai alat, atau tidak ditemukan. Jika lolos, hapus (kesalahan foreign key ditangkap)
     if ($aksi === 'hapus') {
         if ($repo->countAlat($id) > 0) {
             Session::flash('danger', 'Kategori tidak bisa dihapus karena masih dipakai oleh alat.');
@@ -67,6 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['edit'])) {
     }
 }
 
+// Daftar kategori untuk ditampilkan (dapat dicari)
 $q = trim($_GET['q'] ?? '');
 $daftar = $repo->all($q);
 
