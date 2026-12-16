@@ -55,7 +55,7 @@ PHP 8.2 (berorientasi objek, tanpa framework), MariaDB/MySQL dengan PDO, Bootstr
 - Password: hubungi penyusun
 
 ## Dokumentasi
-- Laporan lengkap: [Laporan PDF](docs/Kelompok%1%2025D_LAPORAN%UAS%PBO%LABTACK.pdf)
+- Laporan lengkap: [Laporan PDF](docs/Laporan_Kelompok_1_2025D_LABTRACK.pdf)
 - Diagram UML dan ERD: folder [`docs/diagram`](docs/diagram)
 
 ![Class Diagram](docs/diagram/classd%20labtrack.drawio.png)
