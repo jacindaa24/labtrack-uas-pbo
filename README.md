@@ -58,7 +58,7 @@ PHP 8.2 (berorientasi objek, tanpa framework), MariaDB/MySQL dengan PDO, Bootstr
 - Laporan lengkap: [Laporan PDF](docs/Laporan_Kelompok_1_2025D_LABTRACK.pdf)
 - Diagram UML dan ERD: folder [`docs/diagram`](docs/diagram)
 
-![Class Diagram](docs/diagram/classd%20labtrack.drawio.png)
+![Class Diagram](docs/diagram/class_labtrack.png)
 
 ## Pembagian Tugas
 Kebutuhan dan alur sistem ditentukan bersama; diagram UML disusun bersama.
